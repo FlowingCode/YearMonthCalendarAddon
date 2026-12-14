@@ -2,7 +2,7 @@
  * #%L
  * Year Month Calendar Add-on
  * %%
- * Copyright (C) 2021 - 2025 Flowing Code
+ * Copyright (C) 2021 - 2026 Flowing Code
  * %%
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -78,7 +78,20 @@ public abstract class AbstractCalendarComponent<COMPONENT extends Component> ext
   public abstract void refreshAll();
 
   /**
-   * Adds a date selection listener. The listener is called when the user selects a given date.
+   * Clears the selected date, so that no date is highlighted as selected. Clearing the selection
+   * does not fire a {@link DateSelectedEvent}.
+   *
+   * <p>The selected date is only kept in the browser; the server does not track it. While no date
+   * is selected, keyboard navigation with the arrow keys is not available until the user clicks
+   * on a date.
+   */
+  public void clearSelection() {
+    getElement().executeJs("this.selectedDate = null");
+  }
+
+  /**
+   * Adds a date selection listener. The listener is called when the user selects a given date,
+   * including when the user clicks on the date that is already selected.
    *
    * @param listener the value change listener, not null
    * @return a registration for the listener

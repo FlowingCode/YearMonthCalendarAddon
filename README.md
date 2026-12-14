@@ -133,6 +133,37 @@ The background of a date is set through the `--background-color` custom property
 }
 ```
 
+## Handling date selection
+
+`YearCalendar` and `MonthCalendar` notify every date the user selects, either by clicking on it or by moving with the arrow keys:
+
+```
+calendar.addDateSelectedListener(ev -> {
+  LocalDate date = ev.getDate();
+  ...
+});
+```
+
+The listener is also called when the user clicks on the date that is already selected, so a listener that toggles dates is notified of repeated clicks on the same date. A listener that just shows the selected date will not show any visible change when the same date is clicked again.
+
+However, events are debounced (200 ms, trailing): if several dates are selected within 200 ms (e.g. a double click on the same date), only the last one is notified.
+
+The last selected date is highlighted by the calendar. Call `clearSelection()` to remove that highlight, for instance when the application keeps track of the selected dates by itself (clearing the selection does not fire a `DateSelectedEvent`, and keyboard navigation is not available until the user clicks on a date again):
+
+```
+Set<LocalDate> selectedDates = new HashSet<>();
+calendar.setClassNameGenerator(date -> selectedDates.contains(date) ? "picked" : null);
+
+calendar.addDateSelectedListener(ev -> {
+  LocalDate date = ev.getDate();
+  if (!selectedDates.remove(date)) {
+    selectedDates.add(date);
+  }
+  calendar.clearSelection();
+  calendar.refreshItem(date);
+});
+```
+
 ## Special configuration when using Spring
 
 By default, Vaadin Flow only includes `com/vaadin/flow/component` to be always scanned for UI components and views. For this reason, the add-on might need to be allowed in order to display correctly. 

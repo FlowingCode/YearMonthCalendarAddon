@@ -2,7 +2,7 @@
  * #%L
  * Year Month Calendar Add-on
  * %%
- * Copyright (C) 2021 - 2025 Flowing Code
+ * Copyright (C) 2021 - 2026 Flowing Code
  * %%
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,9 +20,9 @@
 import {html} from '@polymer/polymer/polymer-element.js';
 
 import {MonthCalendarMixin} from './month-calendar-mixin.js';
-import {formatDate} from '../fc-year-calendar/fc-calendar-utils.js';
+import {DateSelectedMixin} from '../fc-year-calendar/fc-calendar-utils.js';
 
-export class FcMonthCalendarElement extends MonthCalendarMixin {
+export class FcMonthCalendarElement extends DateSelectedMixin(MonthCalendarMixin) {
   static get is() { return 'fc-month-calendar'; }
 
   static get properties() {
@@ -115,7 +115,6 @@ export class FcMonthCalendarElement extends MonthCalendarMixin {
 
   connectedCallback() {
     super.connectedCallback();
-    this.addEventListener("selected-date-changed",this._onSelectedDateChanged);    
     const updateComplete = this.$.element.updateComplete || Promise.resolve(); 
     updateComplete.then(()=>{
       if (!this.$.element.shadowRoot.querySelectorAll("style[data='fc-component-styles']").length) {
@@ -141,11 +140,6 @@ export class FcMonthCalendarElement extends MonthCalendarMixin {
          this.$.element.shadowRoot.append(style);
       }
     });
-  }
-    
-  disconnectedCallback() {
-	this.removeEventListener("selected-date-changed",this._onSelectedDateChanged);
-    super.disconnectedCallback();
   }
 
   _onKeyDown(ev) {
@@ -173,15 +167,7 @@ export class FcMonthCalendarElement extends MonthCalendarMixin {
       }
     }
   }
-  
-  _onSelectedDateChanged(ev) {    
-    if (ev.detail.value) {
-      this.dispatchEvent(new CustomEvent("date-selected", {
-        detail: {  value: formatDate(ev.detail.value).substring(0,10) }
-      }));
-    }
-  }
-        
+
 }
 
 customElements.define(FcMonthCalendarElement.is, FcMonthCalendarElement);
