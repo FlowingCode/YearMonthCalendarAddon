@@ -2,7 +2,7 @@
  * #%L
  * Year Month Calendar Add-on
  * %%
- * Copyright (C) 2021 - 2025 Flowing Code
+ * Copyright (C) 2021 - 2026 Flowing Code
  * %%
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,9 +23,9 @@ import {} from '@polymer/polymer/lib/elements/dom-repeat.js';
 import {} from '@vaadin/form-layout/src/vaadin-form-layout.js';
 import {} from '../fc-month-calendar/fc-month-calendar.js';
 
-import {formatDate} from '../fc-year-calendar/fc-calendar-utils.js';
+import {DateSelectedMixin} from '../fc-year-calendar/fc-calendar-utils.js';
 
-export class FcYearCalendarElement extends ThemableMixin(PolymerElement) {
+export class FcYearCalendarElement extends DateSelectedMixin(ThemableMixin(PolymerElement)) {
   static get is() { return 'fc-year-calendar'; }
 
   static get properties() {
@@ -169,16 +169,6 @@ export class FcYearCalendarElement extends ThemableMixin(PolymerElement) {
 	  });
   }
   
-  connectedCallback() {
-    super.connectedCallback();
-    this.addEventListener("selected-date-changed",this._onSelectedDateChanged);
-  }
-    
-  disconnectedCallback() {
-	this.removeEventListener("selected-date-changed",this._onSelectedDateChanged);
-    super.disconnectedCallback();
-  }
-  
   __getMonths() {
       return Array.apply(0,Array(12)).map((e,month)=>new Date(this.year,month,1));
   }
@@ -193,6 +183,7 @@ export class FcYearCalendarElement extends ThemableMixin(PolymerElement) {
     const monthCalendar = ev.target;
     const key = monthCalendar._eventKey(ev);
     if (!key) return;
+    if (!this.selectedDate) return;
     
     const adjustDate = (date, delta) => {
         return new Date(date.getFullYear(), date.getMonth(), date.getDate()+delta);
@@ -311,14 +302,6 @@ export class FcYearCalendarElement extends ThemableMixin(PolymerElement) {
     if (newDate.getFullYear()==this.year) { 
       ev.stopPropagation();
       this.selectedDate = newDate;
-    }       
-  }
-    
-  _onSelectedDateChanged(ev) {    
-    if (ev.detail.value) {
-      this.dispatchEvent(new CustomEvent("date-selected", {
-        detail: {  value: formatDate(ev.detail.value).substring(0,10) }
-      }));
     }
   }
 

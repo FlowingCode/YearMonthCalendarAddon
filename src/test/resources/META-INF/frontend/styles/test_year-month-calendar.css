@@ -26,3 +26,9 @@
 [part~='date'].weekend {
   color: var(--lumo-error-color, #e00);
 }
+
+[part~='date'].picked {
+  color: var(--lumo-primary-contrast-color, white);
+  --background-color: var(--lumo-primary-color, #006af5);
+  --hover-background-color: color-mix(in srgb, var(--lumo-primary-color, #006af5) 80%, black);
+}
